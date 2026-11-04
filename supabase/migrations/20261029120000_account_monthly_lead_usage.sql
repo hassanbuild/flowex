@@ -136,12 +136,12 @@ $$;
 
 revoke all on function public.apply_lemon_squeezy_subscription_webhook(
   text, text, uuid, text, text, text, text, text, timestamptz,
-  timestamptz, boolean, text, timestamptz
+  timestamptz, boolean, text, timestamptz, timestamptz
 ) from public, anon, authenticated;
 
 grant execute on function public.apply_lemon_squeezy_subscription_webhook(
   text, text, uuid, text, text, text, text, text, timestamptz,
-  timestamptz, boolean, text, timestamptz
+  timestamptz, boolean, text, timestamptz, timestamptz
 ) to service_role;
 
 create table public.account_lead_usage (
