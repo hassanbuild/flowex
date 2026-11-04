@@ -237,7 +237,17 @@ export async function POST(request: NextRequest) {
       attributes.renews_at ?? null;
 
     const endsAt =
-      attributes.ends_at ?? null;
+      typeof attributes.ends_at === "string" &&
+      !Number.isNaN(new Date(attributes.ends_at).getTime())
+        ? attributes.ends_at
+        : null;
+
+    // Lemon's ends_at is the cancellation/expiry deadline. Keep trial_ends_at
+    // separate; it is only the end of an active trial.
+    const currentPeriodEndsAt =
+      status === "cancelled" || status === "expired"
+        ? endsAt
+        : renewsAt;
 
     const cancelled =
       Boolean(attributes.cancelled);
@@ -286,7 +296,7 @@ export async function POST(request: NextRequest) {
         p_status: status,
         p_billing_interval: billingInterval,
         p_trial_ends_at: trialEndsAt,
-        p_current_period_ends_at: endsAt ?? renewsAt,
+        p_current_period_ends_at: currentPeriodEndsAt,
         p_cancel_at_period_end: cancelled,
         p_plan: flowexPlan,
         p_provider_updated_at: providerUpdatedAt,

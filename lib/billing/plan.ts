@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export async function requirePremiumAccess(userId: string) {
   const { data, error } = await createAdminClient()
     .from("subscriptions")
-    .select("plan")
+    .select("plan, lemon_squeezy_status, current_period_ends_at")
     .eq("user_id", userId)
     .maybeSingle();
 
@@ -17,7 +17,18 @@ export async function requirePremiumAccess(userId: string) {
     );
   }
 
-  if (data?.plan !== "trial" && data?.plan !== "pro") {
+  const cancellationEnd = data?.current_period_ends_at
+    ? new Date(data.current_period_ends_at).getTime()
+    : NaN;
+  const cancellationExpired =
+    data?.lemon_squeezy_status === "cancelled" &&
+    (!Number.isFinite(cancellationEnd) || cancellationEnd <= Date.now());
+
+  if (
+    (data?.plan !== "trial" && data?.plan !== "pro") ||
+    data?.lemon_squeezy_status === "expired" ||
+    cancellationExpired
+  ) {
     return NextResponse.json(
       { error: "This feature requires Flowex Pro." },
       { status: 403 }
