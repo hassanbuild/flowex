@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAppAccount } from "@/components/AppAccountProvider";
@@ -11,7 +10,7 @@ import { FlowexAppShell } from "@/components/FlowexAppShell";
 import { createClient } from "@/lib/supabase/client";
 
 function BillingPageContent() {
-  const { plan } = useAppAccount();
+  const { plan, billingInterval } = useAppAccount();
   const [supabase] = useState(() => createClient());
   const [billingAction, setBillingAction] = useState<"update_payment_method" | "customer_portal" | null>(null);
   const [billingError, setBillingError] = useState("");
@@ -55,7 +54,11 @@ function BillingPageContent() {
 
   const billingCycle =
     hasPremiumAccess
-      ? "Monthly"
+      ? billingInterval === "annual"
+        ? "Annual"
+        : billingInterval === "monthly"
+          ? "Monthly"
+          : "—"
       : "—";
 
   const openLemonSqueezy = async (
@@ -161,11 +164,11 @@ function BillingPageContent() {
                   <div className="flex items-end gap-2 sm:justify-end">
 
                     <span className="text-4xl font-black app-dark:text-gray-100">
-                      $15
+                      {billingInterval === "annual" ? "$120" : "$15"}
                     </span>
 
                     <span className="pb-1 text-sm text-gray-500 app-dark:text-muted">
-                      /month
+                      /{billingInterval === "annual" ? "year" : "month"}
                     </span>
 
                   </div>
@@ -332,31 +335,73 @@ function BillingPageContent() {
             </p>
           )}
 
-          {/* FUTURE PLANS */}
-
-          <div className="mt-6 rounded-[28px] border border-border-subtle bg-surface    p-6 shadow-sm transition-colors duration-300 sm:p-8 app-dark:border-border-subtle   ">
-
-            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-
-              <div>
-
-                <h2 className="text-xl font-bold app-dark:text-gray-100">
-                  More plans are coming.
-                </h2>
-
-                <p className="mt-2 text-sm text-gray-500 app-dark:text-muted">
-                  Advanced automation and team features are on the way.
-                </p>
-
-              </div>
-
-              <span className="flowex-primary-button cursor-not-allowed rounded-full px-4 py-2 text-xs font-semibold text-white opacity-75">
-                Coming Soon
-              </span>
-
+          {/* PLAN COMPARISON */}
+          <section id="plans" className="mt-10 scroll-mt-8" aria-labelledby="plans-heading">
+            <div>
+              <p className="text-sm font-semibold text-brand-primary app-dark:text-brand-primary">
+                FLOWEX PLANS
+              </p>
+              <h2 id="plans-heading" className="mt-2 text-2xl font-black sm:text-3xl app-dark:text-gray-100">
+                Choose the plan that fits
+              </h2>
+              <p className="mt-2 text-sm text-gray-500 app-dark:text-muted">
+                More ways to grow your workflows are on the way.
+              </p>
             </div>
 
-          </div>
+            <div className="mt-6 grid gap-5 md:grid-cols-3">
+              <article className={`flex flex-col rounded-[28px] border-2 p-6 shadow-sm ${hasPremiumAccess ? "border-brand-primary bg-white app-dark:bg-surface" : "border-border-subtle bg-white app-dark:bg-surface"}`}>
+                <p className="text-xs font-bold tracking-wide text-brand-primary app-dark:text-brand-primary">
+                  {plan === "trial" ? "TRIAL PLAN" : plan === "pro" ? "CURRENT PLAN" : "AVAILABLE PLAN"}
+                </p>
+                <h3 className="mt-3 text-xl font-bold app-dark:text-gray-100">Flowex Pro</h3>
+                <div className="mt-4 space-y-2">
+                  <p className="text-lg font-bold app-dark:text-gray-100">$15 <span className="text-sm font-medium text-muted">/ month</span></p>
+                  <p className="text-lg font-bold app-dark:text-gray-100">$120 <span className="text-sm font-medium text-muted">/ year</span></p>
+                </div>
+                {hasPremiumAccess && billingInterval && (
+                  <p className="mt-3 text-sm font-semibold text-brand-primary app-dark:text-brand-primary">
+                    Current billing: {billingInterval === "annual" ? "Annual" : "Monthly"}
+                  </p>
+                )}
+                <p className="mt-4 flex-1 text-sm text-gray-500 app-dark:text-muted">
+                  {plan === "trial" ? "Your 3-day Pro trial is active." : "Automate your lead capture with Flowex Pro."}
+                </p>
+                {plan === "free" ? (
+                  <Link href="/checkout" className="flowex-primary-button mt-6 block rounded-xl px-4 py-3 text-center text-sm font-semibold text-white transition hover:-translate-y-0.5">
+                    Start 3-Day Free Trial
+                  </Link>
+                ) : (
+                  <span className="mt-6 block rounded-xl border border-border-subtle bg-gray-50 px-4 py-3 text-center text-sm font-semibold text-gray-500 app-dark:bg-surface">
+                    {plan === "trial" ? "3-Day Trial Active" : "Current Plan"}
+                  </span>
+                )}
+              </article>
+
+              <article className="flex flex-col rounded-[28px] border border-border-subtle bg-gray-50/80 p-6 app-dark:bg-surface/70">
+                <span className="w-fit rounded-full bg-gray-200 px-3 py-1 text-xs font-bold text-gray-600 app-dark:bg-surface-subtle app-dark:text-muted">
+                  COMING SOON
+                </span>
+                <h3 className="mt-4 text-xl font-bold text-gray-700 app-dark:text-gray-100">Flowex Plus</h3>
+                <p className="mt-4 flex-1 text-sm text-gray-500 app-dark:text-muted">More workflows and team features.</p>
+                <span className="mt-6 block rounded-xl border border-border-subtle px-4 py-3 text-center text-sm font-semibold text-muted">
+                  Coming Soon
+                </span>
+              </article>
+
+              <article className="flex flex-col rounded-[28px] border border-border-subtle bg-gray-50/80 p-6 app-dark:bg-surface/70">
+                <span className="w-fit rounded-full bg-gray-200 px-3 py-1 text-xs font-bold text-gray-600 app-dark:bg-surface-subtle app-dark:text-muted">
+                  COMING SOON
+                </span>
+                <h3 className="mt-4 text-xl font-bold text-gray-700 app-dark:text-gray-100">Flowex Advanced</h3>
+                <p className="mt-2 text-sm font-semibold text-gray-600 app-dark:text-muted">Custom Pricing</p>
+                <p className="mt-4 flex-1 text-sm text-gray-500 app-dark:text-muted">Advanced automation for larger teams.</p>
+                <span className="mt-6 block rounded-xl border border-border-subtle px-4 py-3 text-center text-sm font-semibold text-muted">
+                  Coming Soon
+                </span>
+              </article>
+            </div>
+          </section>
 
         </div>
 

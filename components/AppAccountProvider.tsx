@@ -11,6 +11,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 
 type Plan = "free" | "trial" | "pro";
+type BillingInterval = "monthly" | "annual";
 
 type AccountContextType = {
   name: string;
@@ -19,6 +20,7 @@ type AccountContextType = {
   profileImage: string | null;
 
   plan: Plan;
+  billingInterval: BillingInterval | null;
 
   isLoggedIn: boolean;
   authReady: boolean;
@@ -61,6 +63,9 @@ export function AppAccountProvider({
 
   const [plan, setPlanState] =
     useState<Plan>("free");
+
+  const [billingInterval, setBillingInterval] =
+    useState<BillingInterval | null>(null);
 
   const [isLoggedIn, setIsLoggedInState] =
     useState(false);
@@ -107,7 +112,7 @@ export function AppAccountProvider({
 
         supabase
           .from("subscriptions")
-          .select("plan")
+          .select("plan, billing_interval")
           .eq("user_id", userId)
           .single(),
       ]);
@@ -174,9 +179,18 @@ export function AppAccountProvider({
         setPlanState(
           "free"
         );
+        setBillingInterval(null);
       } else {
         const databasePlan =
           subscriptionResult.data?.plan;
+        const databaseBillingInterval =
+          subscriptionResult.data?.billing_interval;
+
+        setBillingInterval(
+          databaseBillingInterval === "monthly" || databaseBillingInterval === "annual"
+            ? databaseBillingInterval
+            : null
+        );
 
         if (
           databasePlan === "free" ||
@@ -221,6 +235,7 @@ export function AppAccountProvider({
       setPlanState(
         "free"
       );
+      setBillingInterval(null);
     } finally {
       setAuthReady(
         true
@@ -265,6 +280,7 @@ export function AppAccountProvider({
             setPlanState(
               "free"
             );
+            setBillingInterval(null);
 
             /*
               Remove remaining obsolete local
@@ -460,6 +476,7 @@ export function AppAccountProvider({
         profileImage,
 
         plan,
+        billingInterval,
 
         isLoggedIn,
         authReady,
