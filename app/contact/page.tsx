@@ -117,13 +117,13 @@ export default function ContactPage() {
                   : "app-dark:bg-surface app-dark:text-gray-100"
               }`}
             >
-              Contact Flowex
+              Contact Us
             </div>
 
           </div>
 
           <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
-            How can we help?
+            Contact Us
           </h1>
 
           <p
@@ -134,7 +134,7 @@ export default function ContactPage() {
             }`}
           >
             Have a question about Flowex, your account, or your automation?
-            Send us a message and we'll help you out.
+            Contact the Flowex team and we’ll be glad to help.
           </p>
 
         </div>

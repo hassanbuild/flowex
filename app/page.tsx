@@ -62,7 +62,7 @@ return (
 
       <nav className="fixed left-0 right-0 top-0 z-50 border-b border-border-subtle/70 bg-white/85 backdrop-blur-xl app-dark:border-border-subtle/80 app-dark:bg-surface">
 
-        <div className="mx-auto flex h-[55px] max-w-8xl items-center justify-between px-6 lg:px-8">
+        <div className="mx-auto flex h-[55px] max-w-8xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
           <FlowexBrand priority />
 
@@ -89,6 +89,13 @@ return (
              Pricing
            </a>
 
+            <Link
+              href="/contact"
+              className="transition hover:text-foreground app-dark:hover:text-gray-100"
+            >
+              Contact Us
+            </Link>
+
 
           </div>
 
@@ -99,6 +106,13 @@ return (
              className="hidden rounded-xl px-4 py-2 text-sm font-medium text-muted app-dark:text-muted transition hover:bg-gray-100 hover:text-black app-dark:text-muted app-dark:hover:bg-brand-primary app-dark:hover:text-gray-100 md:block"
              >
               Login
+           </Link>
+
+           <Link
+             href="/contact"
+             className="text-xs font-semibold text-muted transition hover:text-foreground app-dark:text-gray-100 app-dark:hover:text-brand-primary sm:text-sm lg:hidden"
+           >
+             Contact Us
            </Link>
 
             <Link
@@ -857,7 +871,7 @@ return (
 
     {/* LINKS */}
 
-    <div className="flex items-center gap-6 text-sm font-medium text-gray-500 app-dark:text-gray-100">
+    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-gray-500 app-dark:text-gray-100">
 
       <a
         href="#pricing"
@@ -877,7 +891,7 @@ return (
         href="/contact"
         className="transition-colors hover:text-foreground app-dark:hover:text-gray-100"
       >
-        Contact
+        Contact Us
       </a>
 
       <a

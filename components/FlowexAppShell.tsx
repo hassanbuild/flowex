@@ -15,19 +15,22 @@ const navigation = [
   { href: "/lead-capture/leads", label: "Leads", icon: "◉" },
   { href: "/lead-capture/manage", label: "Manage", icon: "◇" },
   { href: "/connections", label: "Connections", icon: "⌘" },
+  { href: "/contact", label: "Contact Us", icon: "✉" },
   { href: "/settings", label: "Settings", icon: "⚙" },
 ];
 
 export function FlowexAppShell() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [previousPathname, setPreviousPathname] = useState(pathname);
   const { name, profileImage, plan } = useAppAccount();
   const { theme, toggleTheme } = useAppTheme();
   const { logout, isLoggingOut } = useFlowexLogout();
 
-  useEffect(() => {
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
     setIsMobileMenuOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!isMobileMenuOpen) {
