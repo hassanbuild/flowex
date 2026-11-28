@@ -26,7 +26,6 @@ function AccountPageContent() {
     profileImage,
     plan,
     setName,
-    setEmail,
     setPhone,
     setProfileImage,
     saveAccount,
@@ -43,12 +42,8 @@ function AccountPageContent() {
     setIsSaving(true);
     setAccountMessage("");
     try {
-      const result = await saveAccount();
-      setAccountMessage(
-        result.emailChangePending
-          ? "Profile saved. Confirm the email change using the verification message from Supabase."
-          : "Changes saved."
-      );
+      await saveAccount();
+      setAccountMessage("Changes saved.");
     } catch (error) {
       setAccountMessage(
         error instanceof Error ? error.message : "Could not save your changes. Please try again."
@@ -357,14 +352,12 @@ function AccountPageContent() {
                   Email
                 </label>
 
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) =>
-                    setEmail(e.target.value)
-                  }
-                  className="w-full rounded-xl border border-border-subtle bg-white px-4 py-3 outline-none transition focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/20 app-dark:border-border-subtle app-dark:bg-surface app-dark:text-gray-100 app-dark:focus:border-brand-primary app-dark:focus:ring-brand-primary/10"
-                />
+                <div
+                  aria-readonly="true"
+                  className="flex min-h-[50px] w-full items-center rounded-xl border border-border-subtle bg-gray-50 px-4 py-3 text-gray-700 app-dark:border-border-subtle app-dark:bg-surface app-dark:text-gray-100"
+                >
+                  <span className="break-all">{email || "—"}</span>
+                </div>
 
               </div>
 

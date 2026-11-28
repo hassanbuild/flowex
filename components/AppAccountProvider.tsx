@@ -24,14 +24,13 @@ type AccountContextType = {
   authReady: boolean;
 
   setName: (name: string) => void;
-  setEmail: (email: string) => void;
   setPhone: (phone: string) => void;
   setProfileImage: (image: string | null) => void;
 
   setPlan: (plan: Plan) => void;
   setIsLoggedIn: (loggedIn: boolean) => void;
 
-  saveAccount: () => Promise<{ emailChangePending: boolean }>;
+  saveAccount: () => Promise<void>;
 };
 
 const AccountContext =
@@ -363,11 +362,6 @@ export function AppAccountProvider({
         );
       }
 
-      const normalizedEmail = email.trim();
-      if (!normalizedEmail) {
-        throw new Error("Enter a valid email address.");
-      }
-
       if (profileImage?.startsWith("data:")) {
         const dataUrlMatch = profileImage.match(
           /^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/i
@@ -380,11 +374,8 @@ export function AppAccountProvider({
         }
       }
 
-      const emailChangePending = normalizedEmail.toLowerCase() !== (user.email || "").toLowerCase();
-
-      const { error: authUpdateError, data: authUpdateData } =
+      const { error: authUpdateError } =
         await supabase.auth.updateUser({
-          ...(emailChangePending ? { email: normalizedEmail } : {}),
           data: {
             full_name: name.trim(),
             avatar_url: profileImage,
@@ -419,9 +410,6 @@ export function AppAccountProvider({
         throw new Error(error.message);
       }
 
-      return {
-        emailChangePending: emailChangePending && Boolean(authUpdateData.user.new_email),
-      };
     };
 
   /*
@@ -477,7 +465,6 @@ export function AppAccountProvider({
         authReady,
 
         setName,
-        setEmail,
         setPhone,
         setProfileImage,
 
