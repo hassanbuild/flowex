@@ -11,6 +11,7 @@ const GMAIL_SEND_SCOPES = [
   "email",
   "profile",
   "https://www.googleapis.com/auth/gmail.send",
+  "https://www.googleapis.com/auth/gmail.readonly",
 ];
 
 function createReplyEmailOAuthClient() {
