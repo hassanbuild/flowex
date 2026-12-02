@@ -299,14 +299,11 @@ function escapeHtml(value: string) {
 }
 
 async function sendGmail(supabase: ReturnType<typeof createAdminClient>, lead: Lead, action: OutboxAction, input: { to: string; subject: string; text: string; htmlBody?: string }) {
-  let connection: { client: ReturnType<typeof createGoogleOAuthClient>; email: string } | null = null;
-  for (const provider of ["google_email", "google_sheets"] as const) {
-    try {
-      const result = await googleClient(supabase, lead.user_id, provider);
-      if (result.email) { connection = result; break; }
-    } catch { /* Preserve the existing Google Email then Sheets fallback. */ }
-  }
-  if (!connection) fail("gmail_not_connected");
+  // Google Sheets OAuth grants spreadsheets access only; it cannot send or
+  // search Gmail messages. Only the dedicated Google Email connection has
+  // the scopes required by this delivery path.
+  const connection = await googleClient(supabase, lead.user_id, "google_email");
+  if (!connection.email) fail("gmail_not_connected");
   const gmail = google.gmail({ version: "v1", auth: connection.client });
   const messageId = `<flowex-outbox-${action.id}@flowex.app>`;
   const existing = await gmail.users.messages.list({ userId: "me", q: `rfc822msgid:${messageId.slice(1, -1)}`, maxResults: 1 });
