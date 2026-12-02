@@ -143,6 +143,11 @@ img[alt="Flowex"] {
 }
 
 @media (max-width: 1023px) {
+  /* Keep the fixed mobile menu trigger clear of page content on narrow screens. */
+  main:has(.flowex-app-shell) {
+    padding-top: calc(4rem + env(safe-area-inset-top));
+  }
+
   main:has(.flowex-app-shell) > header,
   main:has(.flowex-app-shell) > nav {
     display: none;
