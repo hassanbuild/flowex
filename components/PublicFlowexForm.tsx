@@ -201,10 +201,10 @@ export default function PublicFlowexForm({
   };
 
   return (
-    <main className="min-h-screen bg-background px-4 py-10 text-foreground">
-      <div className="mx-auto w-full max-w-lg rounded-xl border border-border-subtle bg-white p-6 shadow-sm sm:p-8">
+    <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:py-10">
+      <div className="mx-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-lg shadow-slate-900/5 sm:p-8">
 
-        <h1 className="text-center text-2xl font-semibold">
+        <h1 className="text-center text-2xl font-bold tracking-tight text-slate-900">
           {title}
         </h1>
 
@@ -224,7 +224,7 @@ export default function PublicFlowexForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-brand-primary px-4 py-3 text-sm font-semibold text-gray-100 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting
               ? "Submitting..."
@@ -236,7 +236,7 @@ export default function PublicFlowexForm({
           <p
             className={`mt-4 text-center text-sm ${
               submitSucceeded
-                ? "text-brand-primary"
+                ? "text-emerald-700"
                 : "text-red-600"
             }`}
           >
@@ -257,7 +257,7 @@ function PublicField({
   const label = (
     <label
       htmlFor={field.id}
-      className="mb-1.5 block text-sm font-medium text-foreground"
+      className="mb-2 block text-sm font-semibold text-slate-800"
     >
       {field.label}
 
@@ -270,7 +270,7 @@ function PublicField({
   );
 
   const commonClass =
-    "w-full rounded-lg border border-border-subtle bg-white px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-brand-primary focus:ring-2 focus:ring-gray-100";
+    "w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
 
   if (
     field.type === "long_text"
@@ -353,7 +353,7 @@ function PublicField({
             <select
               name={`${field.id}_country_code`}
               defaultValue={defaultCode}
-              className="w-[92px] rounded-lg border border-border-subtle bg-white px-2 py-2.5 text-sm text-foreground outline-none focus:border-brand-primary"
+              className="min-h-11 w-[92px] rounded-lg border border-slate-300 bg-white px-2 py-2.5 text-base text-slate-900 outline-none focus:border-emerald-600"
             >
               {phoneCountryCodes.map(
                 (code) => (
@@ -368,7 +368,7 @@ function PublicField({
             </select>
           ) : (
             <>
-              <div className="flex w-[92px] items-center justify-center rounded-lg border border-border-subtle bg-gray-50 px-2 text-sm font-medium text-gray-700">
+              <div className="flex min-h-11 w-[92px] items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-2 text-sm font-semibold text-slate-700">
                 {defaultCode}
               </div>
 
