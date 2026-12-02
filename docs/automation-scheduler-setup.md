@@ -21,13 +21,23 @@ create extension if not exists pg_cron with schema pg_catalog;
 create extension if not exists pg_net with schema extensions;
 
 -- Store the same secret used by the production Vercel project.
--- If a secret with this name already exists, update it in Vault rather than
--- creating multiple secrets with the same name.
+-- The production Vault currently has no secrets, so create this once.
 select vault.create_secret(
   'PASTE_EXISTING_VERCEL_CRON_SECRET_HERE',
   'flowex_cron_secret',
   'Authorization secret for Flowex background worker requests'
 );
+
+-- If rotating this later, first retrieve the existing secret UUID by name:
+select id from vault.secrets where name = 'flowex_cron_secret';
+
+-- Then update that UUID (do not create a second secret with the same name):
+-- select vault.update_secret(
+--   'EXISTING_SECRET_UUID',
+--   'NEW_MATCHING_VERCEL_CRON_SECRET',
+--   'flowex_cron_secret',
+--   'Authorization secret for Flowex background worker requests'
+-- );
 
 -- Avoid duplicate schedules when this setup is repeated.
 select cron.unschedule(jobid)
