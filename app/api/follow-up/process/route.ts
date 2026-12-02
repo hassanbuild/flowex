@@ -18,28 +18,32 @@ async function getGmailConnection(
   supabase: ReturnType<typeof createAdminClient>,
   userId: string
 ) {
-  for (const provider of ["google_email", "google_sheets"] as const) {
-    const { data } = await supabase
-      .from("integration_connections")
-      .select("credentials, provider_account_email")
-      .eq("user_id", userId)
-      .eq("provider", provider)
-      .maybeSingle();
+  // A Sheets connection does not carry Gmail scopes. Follow-ups must use
+  // the dedicated Google Email connection.
+  const { data, error } = await supabase
+    .from("integration_connections")
+    .select("credentials, provider_account_email")
+    .eq("user_id", userId)
+    .eq("provider", "google_email")
+    .maybeSingle();
 
-    if (
-      data?.credentials &&
-      typeof data.credentials === "object" &&
-      data.provider_account_email
-    ) {
-      return {
-        provider,
-        credentials: readOAuthCredentials(data.credentials),
-        email: String(data.provider_account_email),
-      };
-    }
+  if (error) {
+    throw new Error("Google Email connection could not be loaded.");
   }
 
-  return null;
+  if (
+    !data?.credentials ||
+    typeof data.credentials !== "object" ||
+    !data.provider_account_email
+  ) {
+    return null;
+  }
+
+  return {
+    provider: "google_email" as const,
+    credentials: readOAuthCredentials(data.credentials),
+    email: String(data.provider_account_email),
+  };
 }
 
 async function sendFollowUpEmail(
