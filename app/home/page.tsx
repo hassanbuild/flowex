@@ -98,9 +98,7 @@ export default function Home() {
 
   return (
     <RouteGuard access="free">
-
-  return (
-    <main className="relative min-h-screen overflow-x-hidden bg-background text-foreground transition-colors duration-300 app-dark:bg-surface app-dark:text-gray-100">
+      <main className="relative min-h-screen overflow-x-hidden bg-background text-foreground transition-colors duration-300 app-dark:bg-surface app-dark:text-gray-100">
       <FlowexAppShell />
 
       {/* ================= AMBIENT BACKGROUND ================= */}
