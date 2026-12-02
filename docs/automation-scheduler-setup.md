@@ -1,98 +1,41 @@
 # Flowex background automation scheduler
 
-Flowex has two protected workers:
+Flowex uses two protected production workers:
 
-- `GET /api/internal/lead-outbox/process` — drains destination writes, Gmail replies, and team notifications.
+- `GET /api/internal/lead-outbox/process` — drains connected destination writes, Gmail replies, and team notifications.
 - `GET /api/follow-up/process` — sends due Gmail follow-ups and performs lead-retention cleanup.
 
-Both require `Authorization: Bearer <CRON_SECRET>`. The production Vercel project already has a `CRON_SECRET` variable configured. Do not put its value in source control or in a chat message.
+Both require `Authorization: Bearer <CRON_SECRET>`. The secret is configured as a sensitive Production environment variable in Vercel and stored separately in Supabase Vault as `flowex_cron_secret`. Never put its value in source control or chat.
 
-## Why a database scheduler is used
+## Production status
 
-There is no scheduler declaration in the repository, and the production Supabase database currently has neither `pg_cron` nor `pg_net` installed. The Vercel project is reporting Hobby-tier log retention, so do not assume it supports the frequent schedule needed by one-hour follow-ups. Supabase `pg_cron` + `pg_net` can call the protected production routes without relying on a Vercel Cron frequency limit.
+The production Flowex Supabase project has `pg_cron`, `pg_net`, and Supabase Vault installed. The two schedules are active:
 
-## One-time production setup
+- `flowex-process-lead-outbox`: every minute.
+- `flowex-process-follow-ups`: every five minutes.
 
-Run this in the Supabase SQL Editor for the Flowex production project. First copy the existing `CRON_SECRET` value from Vercel Project Settings → Environment Variables. Paste it only into the Vault command below; do not commit it.
+The scheduler calls the production Vercel hostname `https://flowex-snowy.vercel.app`.
+
+## Provisioning a new environment
+
+1. Add a cryptographically random `CRON_SECRET` of at least 32 characters to the Vercel environment as a sensitive variable.
+2. Store the exact same value in Supabase Vault under the name `flowex_cron_secret`. Do not commit the value.
+3. Apply the scheduler migration after Vault is provisioned. It enables the required extensions, removes any existing jobs with the same names, and creates the two schedules.
+4. Ensure the Vercel deployment has picked up the environment variable before expecting successful worker requests.
+
+Example Vault setup (replace the placeholder in the SQL editor only; never commit the real value):
 
 ```sql
--- Enable the available extensions.
-create extension if not exists pg_cron with schema pg_catalog;
-create extension if not exists pg_net with schema extensions;
-
--- Store the same secret used by the production Vercel project.
--- The production Vault currently has no secrets, so create this once.
 select vault.create_secret(
-  'PASTE_EXISTING_VERCEL_CRON_SECRET_HERE',
+  'REPLACE_WITH_THE_MATCHING_CRON_SECRET',
   'flowex_cron_secret',
   'Authorization secret for Flowex background worker requests'
 );
-
--- If rotating this later, first retrieve the existing secret UUID by name:
-select id from vault.secrets where name = 'flowex_cron_secret';
-
--- Then update that UUID (do not create a second secret with the same name):
--- select vault.update_secret(
---   'EXISTING_SECRET_UUID',
---   'NEW_MATCHING_VERCEL_CRON_SECRET',
---   'flowex_cron_secret',
---   'Authorization secret for Flowex background worker requests'
--- );
-
--- Avoid duplicate schedules when this setup is repeated.
-select cron.unschedule(jobid)
-from cron.job
-where jobname in (
-  'flowex-process-lead-outbox',
-  'flowex-process-follow-ups'
-);
-
--- Drain queued integrations and notifications every minute.
-select cron.schedule(
-  'flowex-process-lead-outbox',
-  '* * * * *',
-  $job$
-    select net.http_get(
-      url := 'https://flowex-snowy.vercel.app/api/internal/lead-outbox/process',
-      headers := jsonb_build_object(
-        'Authorization',
-        'Bearer ' || (
-          select decrypted_secret
-          from vault.decrypted_secrets
-          where name = 'flowex_cron_secret'
-          limit 1
-        )
-      ),
-      timeout_milliseconds := 10000
-    );
-  $job$
-);
-
--- Check for due follow-ups every five minutes.
-select cron.schedule(
-  'flowex-process-follow-ups',
-  '*/5 * * * *',
-  $job$
-    select net.http_get(
-      url := 'https://flowex-snowy.vercel.app/api/follow-up/process',
-      headers := jsonb_build_object(
-        'Authorization',
-        'Bearer ' || (
-          select decrypted_secret
-          from vault.decrypted_secrets
-          where name = 'flowex_cron_secret'
-          limit 1
-        )
-      ),
-      timeout_milliseconds := 10000
-    );
-  $job$
-);
 ```
 
-The secret must be the exact existing production `CRON_SECRET`, and it must be at least 32 characters because the route rejects shorter values.
+## Verification
 
-## Verify
+Check the configured jobs:
 
 ```sql
 select jobid, jobname, schedule, active
@@ -102,7 +45,11 @@ where jobname in (
   'flowex-process-follow-ups'
 )
 order by jobname;
+```
 
+Inspect recent scheduler runs:
+
+```sql
 select jobid, status, start_time, end_time, return_message
 from cron.job_run_details
 where jobid in (
@@ -114,14 +61,18 @@ where jobid in (
 )
 order by start_time desc
 limit 20;
+```
 
+Inspect recent HTTP responses:
+
+```sql
 select status_code, timed_out, error_msg, created
 from net._http_response
 order by created desc
 limit 20;
 ```
 
-Expected worker HTTP status is 200. A 401 means the Vault secret does not match the Vercel `CRON_SECRET` or the secret is too short. A 5xx response should be investigated in Vercel runtime logs.
+Expected worker HTTP status is 200. A 401 means the Vault secret does not match the deployed Vercel `CRON_SECRET` or the secret is too short. A 5xx response should be investigated in Vercel runtime logs.
 
 ## Operational notes
 
